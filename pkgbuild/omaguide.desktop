@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Omarchy Guide
+Name[da]=Omarchy-guide
+Comment=Learn Omarchy with an interactive desktop guide
+Comment[da]=Lær Omarchy med en interaktiv guide
+Exec=omaguide
+Icon=omaguide
+Terminal=false
+Categories=Utility;Education;

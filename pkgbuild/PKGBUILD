@@ -1,0 +1,29 @@
+pkgname=omaguide
+pkgver=0.1.0
+pkgrel=5
+pkgdesc='An interactive guide to Omarchy'
+arch=('x86_64')
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'grim')
+makedepends=('gcc' 'make')
+optdepends=('superwhisper: optional voice dictation')
+options=(!debug)
+source=()
+sha256sums=()
+
+build() {
+  local builddir
+  builddir=$(mktemp -d "$srcdir/omaguide-build.XXXXXX") || return
+  cd "$builddir"
+  qmake6 "$startdir/../omaguide.pro"
+  make
+  mv omaguide "$srcdir/omaguide"
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 "$srcdir/omaguide" "$pkgdir/usr/bin/omaguide"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$startdir/omaguide.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/omaguide.svg"
+  install -Dm644 "$startdir/omaguide.desktop" "$pkgdir/usr/share/applications/omaguide.desktop"
+}
