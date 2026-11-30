@@ -3,6 +3,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -22,11 +23,34 @@ private slots:
     void asksAndRemembersFromTheWindow() {
         QTemporaryDir tools;
         QVERIFY(tools.isValid());
+        QFile herdrConfig(tools.filePath("herdr.toml"));
+        QVERIFY(herdrConfig.open(QIODevice::WriteOnly));
+        herdrConfig.write("[keys]\nprefix = \"ctrl+space\" # private_comment\n"
+                          "split_vertical = [\"prefix+v\", \"alt+shift+enter\"]\n"
+                          "[[keys.command]]\ncommand = \"private_command\"\n");
+        herdrConfig.close();
+        const auto previousHerdrConfig = qgetenv("HERDR_CONFIG_PATH");
+        const auto restoreHerdrConfig = qScopeGuard([&] {
+            if (previousHerdrConfig.isNull())
+                qunsetenv("HERDR_CONFIG_PATH");
+            else
+                qputenv("HERDR_CONFIG_PATH", previousHerdrConfig);
+        });
+        qputenv("HERDR_CONFIG_PATH", herdrConfig.fileName().toUtf8());
         writeExecutable(tools.filePath("omarchy-menu-keybindings"),
                         "#!/bin/sh\nprintf 'SUPER + RETURN → Terminal\\nSUPER + K → Keybindings\\n'\n");
+        writeExecutable(tools.filePath("herdr"), R"SH(#!/bin/sh
+[ "$1" = "--default-config" ] || exit 1
+printf '[keys]\n# split_vertical = "prefix+f12"\n[server]\nsecret_setting = true\n'
+)SH");
         writeExecutable(tools.filePath("codex"), R"SH(#!/bin/sh
 prompt=$(cat)
 case "$prompt" in
+  *"secret_setting"*|*"private_comment"*|*"private_command"*) exit 1 ;;
+esac
+case "$prompt" in
+  *"include prefix sequences and direct shortcuts"*"Herdr TUI shortcuts:"*"Ctrl+B"*"prefix+f12"*"Configured Herdr [keys] overrides"*"ctrl+space"*"prefix+v"*"alt+shift+enter"*"Current question:"*"Give me a Herdr cheat sheet"*)
+    reply="For a side-by-side split, press Ctrl+Space, release, then press v." ;;
   *"User: How do I open the terminal?"*) reply="Next, try switching workspaces." ;;
   *"SUPER + RETURN → Terminal"*) reply="Press Super + Enter to open the terminal or Super + K to see keybindings." ;;
   *) exit 1 ;;
@@ -37,6 +61,8 @@ printf '{"type":"item.completed","item":{"type":"agent_message","text":"%s"}}\n'
         writeExecutable(tools.filePath("grok"), R"SH(#!/bin/sh
 [ "$1" = "--prompt-file" ] || exit 1
 case "$(cat "$2")" in
+  *"Set up a first project workspace"*"Check the shell is in your project"*"Current question:"*"How do I set up a Herdr workspace?"*)
+    printf 'Start Herdr in your project folder and split a pane.\n' ;;
   *"User: How do I open the terminal?"*) printf 'Next, try switching workspaces.\n' ;;
   *) exit 1 ;;
 esac
@@ -110,6 +136,19 @@ printf 'ok\n'
         QVERIFY(QMetaObject::invokeMethod(quitDialog, "reject"));
         QTRY_VERIFY(!quitDialog->property("visible").toBool());
         QVERIFY(window->isVisible());
+
+        backend.setAgent("Codex");
+        QVERIFY(backend.ask("Give me a Herdr cheat sheet", {}));
+        QTRY_COMPARE(backend.messages().size(), 6);
+        QCOMPARE(backend.messages().last().toMap().value("body").toString(),
+                 QString("For a side-by-side split, press Ctrl+Space, release, then press v."));
+        QVERIFY(backend.actions().isEmpty());
+
+        backend.setAgent("Grok");
+        QVERIFY(backend.ask("How do I set up a Herdr workspace?", {}));
+        QTRY_COMPARE(backend.messages().size(), 8);
+        QCOMPARE(backend.messages().last().toMap().value("body").toString(),
+                 QString("Start Herdr in your project folder and split a pane."));
 
         QVERIFY(!window->close());
         QTRY_VERIFY(quitDialog->property("visible").toBool());

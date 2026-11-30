@@ -17,11 +17,11 @@ Omarchy Guide supports x86_64 and was tested on Omarchy 4.5.0-3.
 
 ## Using Omarchy Guide
 
-Open **Omarchy Guide** from the Omarchy launcher. Ask about shortcuts, workspaces, or settings. The guide reads your current keybindings and uses the recent conversation to suggest what to practice next. Start a new chat to reset that context. The agent picker lists supported installed agents (Codex and Grok) and starts on your Omarchy default when supported. Switching keeps the current chat.
+Open **Omarchy Guide** from the Omarchy launcher. Ask about shortcuts, workspaces, or settings. The guide reads your current Omarchy keybindings and uses the recent conversation to suggest what to practice next. You can also ask about Herdr TUI shortcuts, such as “How do I split a pane in Herdr?” The guide uses Herdr’s default keymap and reads shortcut overrides from your local Herdr configuration. Check the help panel inside Herdr for the active keymap. Start a new chat to reset the conversation context. The agent picker lists supported installed agents (Codex and Grok) and starts on your Omarchy default when supported. Switching keeps the current chat.
 
 Enable **Voice** and select **Dictate** to use Superwhisper. Select **Stop dictation** when you finish speaking. If Superwhisper copies the text to the clipboard, paste it into the question before sending.
 
-Use **Capture region** to select part of the screen and review the preview. Use **Text snippet** to paste a log or configuration excerpt. Remove a region or clear a snippet to omit it from the next message. Sending shares the question, recent chat, active shortcut descriptions, and attachments with the selected agent using its local CLI account. Screenshots use Codex. Both agents accept text snippets. Screenshot images and raw snippets are supplied on the turn in which they are attached. The app keeps the chat in memory. The selected CLI may keep its own records. The app removes the temporary screenshot after the reply or when you close the app.
+Use **Capture region** to select part of the screen and review the preview. Use **Text snippet** to paste a log or configuration excerpt. Remove a region or clear a snippet to omit it from the next message. Sending shares the question, recent chat, active Omarchy shortcut descriptions, local Herdr shortcut overrides, and attachments with the selected agent using its local CLI account. Screenshots use Codex. Both agents accept text snippets. Screenshot images and raw snippets are supplied on the turn in which they are attached. The app keeps the chat in memory. The selected CLI may keep its own records. The app removes the temporary screenshot after the reply or when you close the app.
 
 | Key | Action |
 | --- | --- |
